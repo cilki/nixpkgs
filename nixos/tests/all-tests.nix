@@ -783,6 +783,7 @@ in
   gocryptfs = runTest ./gocryptfs.nix;
   goeland = runTest ./goeland.nix;
   gokapi = runTest ./gokapi.nix;
+  goldboot-registry = runTest ./goldboot-registry.nix;
   gollum = runTest ./gollum.nix;
   gonic = runTest ./gonic.nix;
   google-chrome = runTestOn [ "aarch64-linux" "x86_64-linux" ] ./google-chrome.nix;

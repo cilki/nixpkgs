@@ -931,6 +931,7 @@
   ./services/misc/gitlab/default.nix
   ./services/misc/gitolite.nix
   ./services/misc/gitweb.nix
+  ./services/misc/goldboot.nix
   ./services/misc/gollum.nix
   ./services/misc/gophernicus.nix
   ./services/misc/gotenberg.nix
