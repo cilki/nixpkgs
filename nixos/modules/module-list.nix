@@ -1755,7 +1755,9 @@
   ./services/web-apps/flarum.nix
   ./services/web-apps/fluidd.nix
   ./services/web-apps/freescout.nix
-  ./services/web-apps/fossdb.nix
+  ./services/web-apps/fossdb/collector.nix
+  ./services/web-apps/fossdb/server.nix
+  ./services/web-apps/fossdb/worker.nix
   ./services/web-apps/freshrss.nix
   ./services/web-apps/froide-govplan.nix
   ./services/web-apps/galene-stt.nix
