@@ -35,16 +35,16 @@
 
 rustPlatform.buildRustPackage {
   pname = "codemine";
-  version = "0.2.0";
+  version = "0.3.0";
 
   src = fetchFromGitHub {
     owner = "cilki";
     repo = "codemine";
-    rev = "cf7ac3e635ac8fa9910de53e7d00c4d78088bc42";
-    hash = "sha256-YbaED8cWlMSV9k2b2FngmnE3+Aa+huOc3TLAfOeCd4E=";
+    rev = "fb6db10cfded8e033c4d111adc0ae041c29e6d1d";
+    hash = "sha256-Fqu6wn+rnJw5SUXsQmgcnv90Dtk2VOOr2RYYPyngB1M=";
   };
 
-  cargoHash = "sha256-1Lh4SORmwtKaem7PqO0C07esFKc6ZvRGMis8dY6+uEQ=";
+  cargoHash = "sha256-pkuVNJDje+wsjNOYgAN64kihD7TrQFJm2s5VfH51tG4=";
 
   nativeBuildInputs = [ pkg-config ];
 
