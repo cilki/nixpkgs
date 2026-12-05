@@ -1,47 +1,57 @@
 {
-  fetchFromGitHub,
+  goldboot,
   rustPlatform,
   lib,
   versionCheckHook,
-  nix-update-script,
+  pkg-config,
+  openssl,
+  zstd,
+  qemu,
 }:
 
 rustPlatform.buildRustPackage (finalAttrs: {
   pname = "goldboot-registry";
-  version = "0.0.5";
+  version = "0.0.5-unstable-2026-12-05";
 
-  src = fetchFromGitHub {
-    owner = "fossable";
-    repo = "goldboot";
-    rev = "goldboot-registry-v${finalAttrs.version}";
-    hash = lib.fakeHash;
-  };
-
-  cargoHash = lib.fakeHash;
+  # Same Cargo workspace as the goldboot client (the registry depends on the
+  # goldboot crate), so it shares the client's pin. Update goldboot to update
+  # both.
+  inherit (goldboot) src cargoDeps;
 
   buildAndTestSubdir = "goldboot-registry";
 
+  nativeBuildInputs = [ pkg-config ];
+  buildInputs = [
+    # libssh2-sys, via ssh2
+    openssl
+    zstd
+  ];
+
   doCheck = true;
+  # Tests create qcow2 disks and find UEFI firmware through QEMU's descriptors
+  nativeCheckInputs = [ qemu ];
 
   doInstallCheck = true;
   nativeInstallCheckInputs = [ versionCheckHook ];
   versionCheckProgram = "${placeholder "out"}/bin/goldboot-registry";
   versionCheckProgramArg = "--version";
-
-  passthru.updateScript = nix-update-script { };
+  # The binary reports the version in Cargo.toml, which is still the last
+  # release; drop this once the pin moves back to a tag.
+  preVersionCheck = "export version=0.0.5";
 
   meta = {
     mainProgram = "goldboot-registry";
-    description = "Image registry server for the goldboot image format";
+    description = "Daemon that builds, stores, and serves goldboot images";
     longDescription = ''
-      Serves goldboot images over plain HTTP. The server performs no TLS
-      termination or authentication itself; it is designed to run behind a
-      reverse proxy (see the NixOS option services.goldboot-registry.nginx).
+      Builds goldboot images in QEMU virtual machines, stores them, and serves
+      them over plain HTTP, optionally netbooting machines into them over
+      TFTP. The server performs no TLS termination or authentication itself;
+      it is designed to run behind a reverse proxy (see the NixOS option
+      services.goldboot-registry.nginx).
     '';
-    homepage = "https://github.com/fossable/goldboot";
-    changelog = "https://github.com/fossable/goldboot/releases/tag/goldboot-registry-v${finalAttrs.version}";
+    homepage = "https://github.com/cilki/goldboot";
     license = lib.licenses.unlicense;
-    platforms = lib.platforms.unix;
+    platforms = lib.platforms.linux;
     maintainers = with lib.maintainers; [ cilki ];
   };
 })

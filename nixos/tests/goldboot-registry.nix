@@ -2,7 +2,7 @@
 
 # Smoke test: spin up a NixOS machine running the goldboot registry behind
 # the module's nginx reverse proxy and verify that the backend serves plain
-# HTTP while nginx enforces Basic Auth.
+# HTTP while nginx enforces Basic Auth, and that PXE netboot comes up.
 
 {
   name = "goldboot-registry";
@@ -13,6 +13,7 @@
     {
       services.goldboot-registry = {
         enable = true;
+        pxe.enable = true;
         nginx = {
           enable = true;
           hostname = "registry.test";
@@ -38,6 +39,14 @@
         "curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:3000/v1/images"
     ).strip()
     assert status == "200", f"expected 200 from the backend, got {status}"
+
+    # The registry builds images, so it serves the OS types it can build
+    machine.succeed("curl -sf http://127.0.0.1:3000/v1/os")
+
+    # PXE: the TFTP server binds the privileged port and the mapping API is up
+    machine.wait_until_succeeds("journalctl -u goldboot-registry.service | grep 'Starting TFTP server'")
+    machine.succeed("ss -uln | grep -q ':69 '")
+    machine.succeed("curl -sf http://127.0.0.1:3000/v1/pxe")
 
     # Via nginx without credentials -> 401
     anon = machine.succeed(
