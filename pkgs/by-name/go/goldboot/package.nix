@@ -5,49 +5,59 @@
   versionCheckHook,
   pkg-config,
   zstd,
-  OVMF,
-  qemu,
-  qemu-utils,
   openssl,
   udev,
+  fontconfig,
   wayland,
-  wayland-protocols,
   libxkbcommon,
-  libGL,
+  libx11,
+  libxcursor,
+  libxi,
+  libxcb,
   nix-update-script,
 }:
 
 rustPlatform.buildRustPackage (finalAttrs: {
   pname = "goldboot";
-  version = "0.0.10";
+  version = "0.0.10-unstable-2026-12-05";
 
   src = fetchFromGitHub {
     owner = "cilki";
     repo = "goldboot";
-    rev = "517db6943c13bbfcfa1a111052b805ed561bd7ac";
-    hash = "sha256-iPZ6NwU9eLai1cm+z+8+xxtudEA/5anszC0OPGz2i0Q=";
+    rev = "4b817c08f360d6c4b67f44bc81417da6e8cf2f08";
+    hash = "sha256-zF1tgf1b9xG9TzpUzL+J3k0JyJy8WbsgHPI1HhoLtdE=";
   };
 
-  cargoHash = "sha256-5D2+j9nT0IPige4hx49YnnWZMqw0MbPcD1+3DmUEI+A=";
+  cargoHash = "sha256-5fHx2Loj5rFctW6AkocWTcCEpbRcFY6GlIJCV8+kb+w=";
 
   buildAndTestSubdir = "goldboot";
 
   nativeBuildInputs = [ pkg-config ];
   buildInputs = [
     zstd
-    OVMF
-    qemu
-    qemu-utils
     openssl
     # libudev-sys, via block-utils
     udev
-    # winit/egui Wayland backend
-    wayland
-    wayland-protocols
-    libxkbcommon
-    # glutin/glow
-    libGL
+    # Slint finds fonts with fontconfig
+    fontconfig
   ];
+
+  # Slint's winit backend dlopens its windowing libraries. Only binaries built
+  # with it get them, so the UKI build (linuxkms backend) stays lean.
+  postFixup = ''
+    if grep -q libwayland-client $out/bin/goldboot; then
+      patchelf --add-rpath ${
+        lib.makeLibraryPath [
+          wayland
+          libxkbcommon
+          libx11
+          libxcursor
+          libxi
+          libxcb
+        ]
+      } $out/bin/goldboot
+    fi
+  '';
 
   # Tests require networking, so skip them for now
   doCheck = false;
@@ -63,8 +73,8 @@ rustPlatform.buildRustPackage (finalAttrs: {
   meta = {
     mainProgram = "goldboot";
     description = "Immutable infrastructure for the desktop";
-    homepage = "https://github.com/fossable/goldboot";
-    license = lib.licenses.agpl3Plus;
+    homepage = "https://github.com/cilki/goldboot";
+    license = lib.licenses.unlicense;
     platforms = lib.platforms.unix;
     maintainers = with lib.maintainers; [ cilki ];
   };
