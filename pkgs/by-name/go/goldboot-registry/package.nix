@@ -7,6 +7,7 @@
   openssl,
   zstd,
   qemu,
+  cacert,
 }:
 
 rustPlatform.buildRustPackage (finalAttrs: {
@@ -28,8 +29,12 @@ rustPlatform.buildRustPackage (finalAttrs: {
   ];
 
   doCheck = true;
-  # Tests create qcow2 disks and find UEFI firmware through QEMU's descriptors
-  nativeCheckInputs = [ qemu ];
+  nativeCheckInputs = [
+    # Tests create qcow2 disks and find UEFI firmware through QEMU's descriptors
+    qemu
+    # reqwest refuses to build a client without CA certificates, even offline
+    cacert
+  ];
 
   doInstallCheck = true;
   nativeInstallCheckInputs = [ versionCheckHook ];
