@@ -16,8 +16,8 @@ rustPlatform.buildRustPackage (finalAttrs: {
   src = fetchFromGitHub {
     owner = "cilki";
     repo = "workset";
-    rev = "b75abe67ca91ff5da37d0687c4fee5b9e61f9e0a";
-    hash = "sha256-1+w3ThE++EYkn7gMwlkAYIr34LfFWRiEcDSNj/KDXtY=";
+    rev = "174c5143f41c4db70afb0a7555f061808e1c37af";
+    hash = "sha256-mOAPuvce673ewP6CThtPZvWTZhn67kI5GmCLtlxGG6E=";
   };
 
   cargoHash = "sha256-bQwbxkG282lBjJfd2wGpL/VnqvDwWErPxNldzVM2AhQ=";
