@@ -5,6 +5,10 @@
   libgit2,
   versionCheckHook,
   pkg-config,
+  makeBinaryWrapper,
+  util-linux,
+  e2fsprogs,
+  ntfs3g,
   zstd,
   openssl,
   udev,
@@ -33,7 +37,10 @@ rustPlatform.buildRustPackage (finalAttrs: {
 
   buildAndTestSubdir = "goldboot";
 
-  nativeBuildInputs = [ pkg-config ];
+  nativeBuildInputs = [
+    pkg-config
+    makeBinaryWrapper
+  ];
   buildInputs = [
     libgit2
     zstd
@@ -59,6 +66,18 @@ rustPlatform.buildRustPackage (finalAttrs: {
         ]
       } $out/bin/goldboot
     fi
+  ''
+  # Deploying grows the trailing partition's filesystem with these. The UKI
+  # build links them into its initramfs instead, so it skips the wrapper.
+  # ntfsresize is in sbin/ (a symlink to bin/ in older ntfs3g packages).
+  + lib.optionalString (!lib.elem "uki" (finalAttrs.cargoBuildFlags or [ ])) ''
+    wrapProgram $out/bin/goldboot \
+      --suffix PATH : ${
+        lib.makeBinPath [
+          util-linux
+          e2fsprogs
+        ]
+      }:${ntfs3g}/sbin
   '';
 
   # Tests require networking, so skip them for now
