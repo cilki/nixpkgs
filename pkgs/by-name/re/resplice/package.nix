@@ -8,8 +8,8 @@ rustPlatform.buildRustPackage (finalAttrs: {
   src = fetchFromGitHub {
     owner = "cilki";
     repo = "resplice";
-    rev = "4f2325b4c74de0a6aae5d028a83f883f28fb9c0e";
-    hash = "sha256-XAQkoNCDlbc1ZEp8MQo+diKKKVxRZa2bwHCZtpfnwQo=";
+    rev = "b81a5fde157d9faa89f25eb9eeaa13321e254c0b";
+    hash = "sha256-sDyIf95NsGNpasKwbNmm735MRZ4l8y5dj1ztKe1mbvI=";
   };
 
   cargoHash = "sha256-2+NqrWYYvSiMrJZmCvu05hUrRsJywGiV23qIRysPe1E=";
