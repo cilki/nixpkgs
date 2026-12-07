@@ -1,80 +1,47 @@
-{ lib, stdenvNoCC, fetchFromGitLab, bun, makeBinaryWrapper
-, writableTmpDirAsHomeHook, nix-update-script, }:
+{
+  lib,
+  buildGo127Module,
+  fetchFromGitLab,
+  nix-update-script,
+}:
 
-stdenvNoCC.mkDerivation (finalAttrs: {
+buildGo127Module (finalAttrs: {
   pname = "futo-notes-server";
-  version = "0.6.0";
+  version = "0.8.1";
 
   src = fetchFromGitLab {
     domain = "gitlab.futo.org";
     owner = "futo-notes";
     repo = "futo-notes-server";
     tag = "v${finalAttrs.version}";
-    hash = "sha256-bSfktqOJ1QmH8WsVha6ksh0e6mV9ADS9o0sIvQXX864=";
+    hash = "sha256-lQNbJPFXF9a6hs2ngLDFCvuY/NiLCy5oMfKf9Hu98xA=";
   };
 
-  # Production dependencies only (hono, kysely, pg, uuidv7) — all pure JS, so
-  # this fixed-output derivation is platform-independent.
-  node_modules = stdenvNoCC.mkDerivation {
-    pname = "${finalAttrs.pname}-node_modules";
-    inherit (finalAttrs) version src;
+  vendorHash = "sha256-xIQ9MLzlxQ5CeLoUfAK79clh0VO4sIx/BQGH3pHybvc=";
 
-    impureEnvVars = lib.fetchers.proxyImpureEnvVars
-      ++ [ "GIT_PROXY_COMMAND" "SOCKS_SERVER" ];
+  # The other commands (api, storage, hosted-keygen, mock-*) belong to
+  # upstream's hosted service and its development stack.
+  subPackages = [ "cmd/server" ];
 
-    nativeBuildInputs = [ bun writableTmpDirAsHomeHook ];
+  env.CGO_ENABLED = 0;
 
-    dontConfigure = true;
+  ldflags = [
+    "-s"
+    "-w"
+    "-X main.serverVersion=${finalAttrs.version}"
+  ];
 
-    buildPhase = ''
-      runHook preBuild
+  # subPackages would limit the tests to cmd/server; the sync, database and
+  # blob logic it serves is tested under internal/. None of these need a
+  # database server: SQLite is in-process and the Postgres tests skip.
+  checkPhase = ''
+    runHook preCheck
+    go test -p $NIX_BUILD_CORES ./cmd/server ./internal/...
+    runHook postCheck
+  '';
 
-      export BUN_INSTALL_CACHE_DIR=$(mktemp -d)
-
-      bun install \
-        --production \
-        --frozen-lockfile \
-        --ignore-scripts \
-        --no-progress
-
-      runHook postBuild
-    '';
-
-    installPhase = ''
-      runHook preInstall
-
-      mkdir -p $out
-      cp -R ./node_modules $out
-
-      runHook postInstall
-    '';
-
-    dontFixup = true;
-
-    outputHash = "sha256-D1k6rrJhoQh4VpUml6460DiLLuZPZRxHvcF5J9iEbGc=";
-    outputHashAlgo = "sha256";
-    outputHashMode = "recursive";
-  };
-
-  nativeBuildInputs = [ makeBinaryWrapper ];
-
-  # Upstream bundles with esbuild, but the result still requires the bun
-  # runtime (the server uses Bun.serve), so run the TypeScript sources
-  # directly like upstream's own `start` script does. This also lets kysely
-  # discover the migrations directory on disk.
-  dontBuild = true;
-
-  installPhase = ''
-    runHook preInstall
-
-    mkdir -p $out/lib/futo-notes-server
-    cp -R src package.json tsconfig.json $out/lib/futo-notes-server/
-    cp -R ${finalAttrs.node_modules}/node_modules $out/lib/futo-notes-server/
-
-    makeBinaryWrapper ${lib.getExe bun} $out/bin/futo-notes-server \
-      --add-flags "run $out/lib/futo-notes-server/src/index.ts"
-
-    runHook postInstall
+  postInstall = ''
+    mv $out/bin/server $out/bin/futo-notes-server
   '';
 
   passthru.updateScript = nix-update-script { };
@@ -82,9 +49,9 @@ stdenvNoCC.mkDerivation (finalAttrs: {
   meta = {
     description = "Self-hosted end-to-end-encrypted sync server for FUTO Notes";
     homepage = "https://gitlab.futo.org/futo-notes/futo-notes-server";
+    changelog = "https://gitlab.futo.org/futo-notes/futo-notes-server/-/blob/v${finalAttrs.version}/CHANGELOG.md";
     license = lib.licenses.sfl;
     maintainers = with lib.maintainers; [ cilki ];
-    platforms = bun.meta.platforms;
     mainProgram = "futo-notes-server";
   };
 })
