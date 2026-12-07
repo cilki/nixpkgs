@@ -66,8 +66,16 @@ in
         '';
         example = "postgres://futo-notes:password@10.0.0.2:5432/futo-notes";
         description = ''
-          PostgreSQL connection string, passed to the server as
-          `DATABASE_URL`.
+          Database connection string, passed to the server as
+          `DATABASE_URL`. Either a PostgreSQL URL or, with
+          {option}`services.futo-notes-server.database.createLocally`
+          disabled, an SQLite URL such as
+          `sqlite:/var/lib/futo-notes-server/notes.db` (keep it inside
+          {option}`services.futo-notes-server.dataDir`, the only directory
+          the service may write to). An existing PostgreSQL database can be
+          copied to SQLite with
+          {command}`futo-notes-server migrate-to-sqlite -to <url>`, which
+          reads the source from `DATABASE_URL`.
         '';
       };
     };
@@ -79,9 +87,11 @@ in
       description = ''
         File containing secret environment variables in the format of an
         {manpage}`systemd.exec(5)` `EnvironmentFile=`. The server
-        authenticates clients with a single password whose scrypt hash must
-        be provided as `FUTO_NOTES_PASSWORD_HASH`; generate it with
-        {command}`futo-notes-server hash <password>`.
+        authenticates clients with a single password, which must be set
+        here as exactly one of `FUTO_NOTES_PASSWORD` (plaintext) or
+        `FUTO_NOTES_PASSWORD_HASH` (an scrypt hash, as produced by the
+        `hash` command of server versions before 0.7.0; the current server
+        verifies such hashes but can no longer generate them).
       '';
     };
 
@@ -101,13 +111,14 @@ in
       default = { };
       example = lib.literalExpression ''
         {
-          MAX_BLOB_BYTES = "209715200";
-          AUTH_RATE_LIMIT = "20";
+          COOKIE_SECURE = "false";
+          LOG_FORMAT = "json";
         }
       '';
       description = ''
         Additional environment variables passed to the server. See the
-        upstream `.env.example` for the supported settings.
+        upstream README and `internal/config/config.go` for the supported
+        settings.
       '';
     };
 
@@ -174,6 +185,9 @@ in
         StateDirectory = lib.mkIf useStateDirectory "futo-notes-server";
         StateDirectoryMode = lib.mkIf useStateDirectory "0700";
         ReadWritePaths = lib.mkIf (!useStateDirectory) [ cfg.dataDir ];
+        # The server reads a .env file from, and resolves relative SQLite
+        # paths against, its working directory.
+        WorkingDirectory = cfg.dataDir;
         EnvironmentFile = lib.mkIf (cfg.environmentFile != null) cfg.environmentFile;
         Restart = "on-failure";
         RestartSec = 5;
@@ -182,8 +196,7 @@ in
         CapabilityBoundingSet = [ "" ];
         DeviceAllow = [ "" ];
         LockPersonality = true;
-        # The JavaScript JIT needs W+X mappings
-        MemoryDenyWriteExecute = false;
+        MemoryDenyWriteExecute = true;
         NoNewPrivileges = true;
         PrivateDevices = true;
         PrivateTmp = true;

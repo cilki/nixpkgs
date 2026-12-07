@@ -733,6 +733,7 @@ in
   };
   fscrypt = runTest ./fscrypt.nix;
   ft2-clone = runTest ./ft2-clone.nix;
+  futo-notes-server = runTest ./futo-notes-server.nix;
   galene = discoverTests (import ./galene.nix { inherit runTest; });
   gancio = runTest ./gancio.nix;
   garage_1 = import ./garage {
