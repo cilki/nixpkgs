@@ -3,6 +3,7 @@
   buildGo127Module,
   fetchFromGitLab,
   nix-update-script,
+  nixosTests,
 }:
 
 buildGo127Module (finalAttrs: {
@@ -44,7 +45,10 @@ buildGo127Module (finalAttrs: {
     mv $out/bin/server $out/bin/futo-notes-server
   '';
 
-  passthru.updateScript = nix-update-script { };
+  passthru = {
+    tests.nixos = nixosTests.futo-notes-server;
+    updateScript = nix-update-script { };
+  };
 
   meta = {
     description = "Self-hosted end-to-end-encrypted sync server for FUTO Notes";
