@@ -14,6 +14,7 @@
   gnused,
   findutils,
   git,
+  openssh,
   jq,
   curl,
   ripgrep,
@@ -41,11 +42,11 @@ rustPlatform.buildRustPackage {
   src = fetchFromGitHub {
     owner = "cilki";
     repo = "codemine";
-    rev = "7f22a5b658ca3319faf8ef3f8c08322c7d05fe5b";
-    hash = "sha256-dok+MNtiE3qSLGlezrGlBoTbSPgBEZcudaOFgVJcHDU=";
+    rev = "d75f20bd0f1abab6cf1a4e7a9edc154570ea7217";
+    hash = "sha256-Ho0nqnqD92KWRWBipO0m/FVhJK4rSuSi9qBLdH21ZOQ=";
   };
 
-  cargoHash = "sha256-7TKY9j6tItoWuPBQibEGsHI6kJHN3E2oNETsyzoiMS4=";
+  cargoHash = "sha256-5usvrlpgsICIEHWK6aphvcsd3kdmTzGt8Z5KBYCuiM4=";
 
   nativeBuildInputs = [ pkg-config ];
 
@@ -69,6 +70,7 @@ rustPlatform.buildRustPackage {
     gnused
     findutils
     git
+    openssh
     jq
     curl
     ripgrep
