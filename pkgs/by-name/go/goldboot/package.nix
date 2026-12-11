@@ -23,13 +23,13 @@
 
 rustPlatform.buildRustPackage (finalAttrs: {
   pname = "goldboot";
-  version = "0.0.10-unstable-2026-12-09";
+  version = "0.0.10-unstable-2026-12-11";
 
   src = fetchFromGitHub {
     owner = "cilki";
     repo = "goldboot";
-    rev = "0a5e060de2184a307f839526e18d994e8b698512";
-    hash = "sha256-kHKsvfCd8793PQHUGRFQarYZ1UrsyOnGZutqERJriB0=";
+    rev = "0ccf94527aa552639cd0f769051f093fc544a6ff";
+    hash = "sha256-KG+mo45Shb31N1yH8KRcG5+eU+UVUudiaMKA6dG79qU=";
   };
 
   cargoHash = "sha256-JT9+x2Y8ztrjbJnooMaOXu64U8nqdMkiU51PVVrHNIM=";
