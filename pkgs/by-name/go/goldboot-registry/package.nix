@@ -12,7 +12,7 @@
 
 rustPlatform.buildRustPackage (finalAttrs: {
   pname = "goldboot-registry";
-  version = "0.0.5-unstable-2026-12-05";
+  version = "0.0.5-unstable-2026-12-11";
 
   # Same Cargo workspace as the goldboot client (the registry depends on the
   # goldboot crate), so it shares the client's pin. Update goldboot to update
