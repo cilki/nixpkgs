@@ -321,6 +321,7 @@
   ./programs/rush.nix
   ./programs/rust-motd.nix
   ./programs/ryzen-monitor-ng.nix
+  ./programs/sandpolis-client.nix
   ./programs/schroot.nix
   ./programs/screen.nix
   ./programs/seahorse.nix
@@ -1429,6 +1430,8 @@
   ./services/networking/rpcbind.nix
   ./services/networking/rxe.nix
   ./services/networking/sabnzbd
+  ./services/networking/sandpolis-agent.nix
+  ./services/networking/sandpolis-server.nix
   ./services/networking/scion/scion-control.nix
   ./services/networking/scion/scion-daemon.nix
   ./services/networking/scion/scion-dispatcher.nix
