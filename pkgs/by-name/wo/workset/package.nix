@@ -1,18 +1,25 @@
-{ fetchFromGitHub, rustPlatform, lib, versionCheckHook, pkg-config
-, nix-update-script, git, }:
+{
+  fetchFromGitHub,
+  rustPlatform,
+  lib,
+  versionCheckHook,
+  pkg-config,
+  nix-update-script,
+  git,
+}:
 
 rustPlatform.buildRustPackage (finalAttrs: {
   pname = "workset";
-  version = "0.3.1";
+  version = "0.4.0";
 
   src = fetchFromGitHub {
-    owner = "fossable";
+    owner = "cilki";
     repo = "workset";
-    rev = "b99b583ed805a1f43c0cef91597626d1b64d4b66";
-    hash = "sha256-tRXb3Vaio6NZ/wju2tI9nZY5EmTf8X2yMuU/8Knipag=";
+    rev = "885eb5481935266904f20d83ad4c89ea1d17cf1d";
+    hash = "sha256-6GRuZQH7qE3S5QaO9blDQAuP7yGEkfGtlAtpH0iish0=";
   };
 
-  cargoHash = "sha256-y0fokmohH2R907AphLiCkK4e6S0jc968ZILZuOoFJ+k=";
+  cargoHash = "sha256-tW+0AyEKgbBPpRXUpWrpgSO1ApabkcZuehndvvQcuu8=";
 
   nativeBuildInputs = [ pkg-config ];
 
@@ -26,7 +33,7 @@ rustPlatform.buildRustPackage (finalAttrs: {
   meta = {
     mainProgram = "workset";
     description = "Manage git repos with working sets";
-    homepage = "https://github.com/fossable/workset";
+    homepage = "https://github.com/cilki/workset";
     license = lib.licenses.unlicense;
     platforms = lib.platforms.unix;
     maintainers = with lib.maintainers; [ cilki ];
