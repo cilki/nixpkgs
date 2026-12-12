@@ -1,25 +1,18 @@
-{
-  fetchFromGitHub,
-  rustPlatform,
-  lib,
-  versionCheckHook,
-  pkg-config,
-  nix-update-script,
-  git,
-}:
+{ fetchFromGitHub, rustPlatform, lib, versionCheckHook, pkg-config
+, nix-update-script, git, }:
 
 rustPlatform.buildRustPackage (finalAttrs: {
   pname = "workset";
-  version = "0.3.0";
+  version = "0.3.1";
 
   src = fetchFromGitHub {
     owner = "fossable";
     repo = "workset";
-    tag = "v${finalAttrs.version}";
-    hash = "sha256-Ryi5zLlOVNVtHhMZ5PglNFKVrrSlrcj3TOoeHKjGAic=";
+    rev = "b99b583ed805a1f43c0cef91597626d1b64d4b66";
+    hash = "sha256-tRXb3Vaio6NZ/wju2tI9nZY5EmTf8X2yMuU/8Knipag=";
   };
 
-  cargoHash = "sha256-VJ1vXEZkOYUGba8hfgdlNpT0QAvHDPdR+TNhDNprKNk=";
+  cargoHash = "sha256-y0fokmohH2R907AphLiCkK4e6S0jc968ZILZuOoFJ+k=";
 
   nativeBuildInputs = [ pkg-config ];
 
