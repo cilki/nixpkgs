@@ -8,19 +8,19 @@
 }:
 let
   pname = "workout-tracker";
-  version = "2.9.0";
+  version = "2.11.0";
 
   src = fetchFromGitHub {
     owner = "jovandeginste";
     repo = "workout-tracker";
     tag = "v${version}";
-    hash = "sha256-xsVPAZYrsD27pGhb0cuCZDJLgaI/4w6uDvXsameMt00=";
+    hash = "sha256-GGaoV9dk15OD2pKv5hcNe7vB/hktx3fsK9VIVeQylnY=";
   };
 
   assets = buildNpmPackage {
     pname = "${pname}-assets";
     inherit version src;
-    npmDepsHash = "sha256-FSqOe8YlPKEoOTfNGalu+Ks/wMkfp/Gp11XEc7Hry9U=";
+    npmDepsHash = "sha256-zpqxhDBdLOdTk0uwJNpDGd/bWQE0CMiTQO9XkpkGZTE=";
     makeCacheWritable = true;
     postPatch = ''
       cd frontend
@@ -35,7 +35,7 @@ in
 buildGoModule {
   inherit pname version src;
 
-  vendorHash = "sha256-qLRS1PFlgOdm+mSmuLPgRhw0A5q7Q7LMPA2pNUsnF8M=";
+  vendorHash = "sha256-EYrAv3cd4WiA1k6s+C1I4yiv3IEfawHM5gBSNc7dFHo=";
 
   postPatch = ''
     rm -r assets
@@ -53,7 +53,10 @@ buildGoModule {
 
   __darwinAllowLocalNetworking = true;
 
-  passthru.updateScript = nix-update-script { };
+  passthru = {
+    inherit assets;
+    updateScript = nix-update-script { extraArgs = [ "--subpackage=assets" ]; };
+  };
 
   passthru.tests = {
     inherit (nixosTests) workout-tracker;
@@ -66,7 +69,6 @@ buildGoModule {
     license = lib.licenses.mit;
     mainProgram = "workout-tracker";
     maintainers = with lib.maintainers; [
-      bhankas
       sikmir
     ];
   };

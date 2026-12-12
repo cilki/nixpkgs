@@ -23,6 +23,7 @@
   protobuf,
   pydantic,
   python-dotenv,
+  python-multipart,
   pyyaml,
   requests,
   sqlparse,
@@ -35,13 +36,12 @@ buildPythonPackage (finalAttrs: {
   pname = "mlflow-skinny";
   inherit (mlflow) version;
   pyproject = true;
-  __structuredAttrs = true;
 
   src = fetchFromGitHub {
     owner = "mlflow";
     repo = "mlflow";
     tag = "v${finalAttrs.version}";
-    hash = "sha256-2nWu+P9bGAl+1p3ZfxO2XdBMrfePJI6EBk82r99w480=";
+    hash = "sha256-GSgyzG8V84Z103WjBqQV3hTxhkdkMpZLJ5yL2yDyvsc=";
   };
 
   postPatch = ''
@@ -71,6 +71,7 @@ buildPythonPackage (finalAttrs: {
     protobuf
     pydantic
     python-dotenv
+    python-multipart
     pyyaml
     requests
     sqlparse

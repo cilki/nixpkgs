@@ -3,25 +3,31 @@
   buildNpmPackage,
   codex,
   fetchFromGitHub,
+  jq,
   makeBinaryWrapper,
   nix-update-script,
+  runCommand,
+  stdenv,
   versionCheckHook,
+  writableTmpDirAsHomeHook,
 }:
 
 buildNpmPackage (finalAttrs: {
   pname = "codex-acp";
-  version = "1.10.0";
+  version = "2.9.0";
 
   src = fetchFromGitHub {
     owner = "agentclientprotocol";
     repo = "codex-acp";
     tag = "v${finalAttrs.version}";
-    hash = "sha256-D8uYd30NRXQYUSBFCi66Oq0iRZXpl8P7nWv2m3+KBig=";
+    hash = "sha256-NckS6O9VCWcPnUfyaAwbH+M9PB1nFTIV9QUez91XXEo=";
   };
 
-  npmDepsHash = "sha256-df1/kPiZFBEq9Um26Qbo9XaYj2J8BOXQmunCQWquDTo=";
+  npmDepsHash = "sha256-zfBG6JMb1bv+bGr/FilhbJaeTNXww5DVIsq9baFLLBI=";
 
   nativeBuildInputs = [ makeBinaryWrapper ];
+
+  env.CODEX_PATH = lib.getExe codex;
 
   postInstall = ''
     # Use the source-built Nixpkgs package instead of npm's bundled Codex binaries.
@@ -31,7 +37,9 @@ buildNpmPackage (finalAttrs: {
       --set-default CODEX_PATH ${lib.getExe codex}
   '';
 
-  doCheck = true;
+  # Codex's managed preferences sync fails for Darwin build users with /var/empty homes.
+  # https://github.com/openai/codex/issues/50072
+  doCheck = !stdenv.hostPlatform.isDarwin;
 
   checkPhase = ''
     runHook preCheck
@@ -46,7 +54,42 @@ buildNpmPackage (finalAttrs: {
   doInstallCheck = true;
   nativeInstallCheckInputs = [ versionCheckHook ];
 
-  passthru.updateScript = nix-update-script { };
+  passthru = {
+    updateScript = nix-update-script {
+      extraArgs = [ "--use-github-releases" ];
+    };
+    tests.e2e =
+      runCommand "check-codex-acp"
+        {
+          nativeBuildInputs = [
+            jq
+            writableTmpDirAsHomeHook
+          ];
+        }
+        ''
+          coproc ACP { timeout 30s ${lib.getExe finalAttrs.finalPackage}; }
+          acpPid=$ACP_PID
+          acpInput=''${ACP[1]}
+
+          printf '%s\n' '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":1,"clientCapabilities":{}}}' >&"$acpInput"
+          while IFS= read -r line; do
+            printf '%s\n' "$line" >> "$out"
+            if jq --exit-status '.id == 1' <<< "$line" > /dev/null; then
+              break
+            fi
+          done <&"''${ACP[0]}"
+          exec {acpInput}>&-
+          wait "$acpPid"
+
+          jq --exit-status --slurp '
+            any(.[];
+              .id == 1 and
+              .result.protocolVersion == 1 and
+              .result.agentInfo.name == "@agentclientprotocol/codex-acp"
+            )
+          ' "$out"
+        '';
+  };
 
   meta = {
     description = "ACP adapter for Codex CLI";

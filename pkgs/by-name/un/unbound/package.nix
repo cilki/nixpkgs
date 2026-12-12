@@ -2,6 +2,7 @@
   stdenv,
   lib,
   fetchFromGitHub,
+  fetchpatch,
   openssl,
   nettle,
   expat,
@@ -29,7 +30,7 @@
   # For the daemon use-case, that needs to notify systemd, use `unbound-with-systemd`.
   #
   withSystemd ? false,
-  systemd ? null,
+  systemdLibs ? null,
   # optionally support DNS-over-HTTPS as a server
   withDoH ? false,
   # optionally support DNS-over-QUIC as a server
@@ -64,14 +65,24 @@ assert lib.assertMsg (
 ) "unbound: withDoQ requires OpenSSL with QUIC support (OpenSSL >= 3.5)";
 stdenv.mkDerivation (finalAttrs: {
   pname = "unbound";
-  version = "1.26.0";
+  version = "1.26.2";
 
   src = fetchFromGitHub {
     owner = "NLnetLabs";
     repo = "unbound";
     tag = "release-${finalAttrs.version}";
-    hash = "sha256-ESRboc5vwsNZ/Yynl2JGRWhH1QEYZumoTzgSvN3NbSU=";
+    hash = "sha256-2CcDPUwzBRjRFzkXVinc7N956Cieb5QSS3BqDfFGgz0=";
   };
+
+  # Fix build with SWIG 4.5
+  # FIXME: remove after update
+  patches = [
+    (fetchpatch {
+      url = "https://github.com/NLnetLabs/unbound/commit/93a56205cfa6b9a6d34db7245aa71e5ca67d1fd7.diff";
+      includes = [ "pythonmod/*" ];
+      hash = "sha256-hHCFnoDgXUItZPSqP3pmdBz3GC/tujQrVND9LmMAf/8=";
+    })
+  ];
 
   outputs = [
     "out"
@@ -99,7 +110,7 @@ stdenv.mkDerivation (finalAttrs: {
     libevent
     bashNonInteractive
   ]
-  ++ lib.optionals withSystemd [ systemd ]
+  ++ lib.optionals withSystemd [ systemdLibs ]
   ++ lib.optionals withDNSTAP [ protobufc ]
   ++ lib.optionals withDoH [ libnghttp2 ]
   ++ lib.optionals withDoQ [ ngtcp2 ]
@@ -250,5 +261,6 @@ stdenv.mkDerivation (finalAttrs: {
     maintainers = with lib.maintainers; [ Scrumplex ];
     mainProgram = "unbound";
     platforms = with lib.platforms; unix ++ windows;
+    identifiers.cpeParts = lib.meta.cpeFullVersionWithVendor "nlnetlabs" finalAttrs.version;
   };
 })

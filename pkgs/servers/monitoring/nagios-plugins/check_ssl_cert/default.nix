@@ -18,13 +18,13 @@
 
 stdenv.mkDerivation rec {
   pname = "check_ssl_cert";
-  version = "2.103.1";
+  version = "2.103.6";
 
   src = fetchFromGitHub {
     owner = "matteocorti";
     repo = "check_ssl_cert";
     tag = "v${version}";
-    hash = "sha256-HkyyNA7rtxTYSVZjD98viLMLCffX8J80rCFjKhhfctE=";
+    hash = "sha256-HMWnXpEKPxpBeg088cWNHn4uRE5GnNM1SjV7rouzVXQ=";
   };
 
   nativeBuildInputs = [ makeWrapper ];

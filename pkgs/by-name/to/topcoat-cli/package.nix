@@ -1,11 +1,14 @@
 {
   fetchFromGitHub,
+  git,
   lib,
   rustPlatform,
+  rustfmt,
+  versionCheckHook,
 }:
 rustPlatform.buildRustPackage (finalAttrs: {
   pname = "topcoat-cli";
-  version = "0.8.0";
+  version = "0.12.1";
 
   __structuredAttrs = true;
 
@@ -13,10 +16,10 @@ rustPlatform.buildRustPackage (finalAttrs: {
     owner = "tokio-rs";
     repo = "topcoat";
     tag = "v${finalAttrs.version}";
-    hash = "sha256-op1pZ5FQHqNNGg7utANADV55pngivhP7I/cLI/I20Us=";
+    hash = "sha256-Ti6ucFYtH/zcN9xORM40jw7PaZgJX7GTlVuk6BFJz6Q=";
   };
 
-  cargoHash = "sha256-PuPu2mArS4LeIfwcDAJrqGB9mAqlRdeCMeqCkd22UW4=";
+  cargoHash = "sha256-1J8lg7/yoH4nhOJ+tvHT45nIfeJAenmePjFuZDC9Tts=";
 
   cargoBuildFlags = [
     "-p"
@@ -26,6 +29,15 @@ rustPlatform.buildRustPackage (finalAttrs: {
     "-p"
     "topcoat-cli"
   ];
+
+  nativeCheckInputs = [
+    git
+    rustfmt
+  ];
+
+  nativeInstallCheckInputs = [ versionCheckHook ];
+  doInstallCheck = true;
+  versionCheckProgramArg = "--version";
 
   meta = {
     description = "CLI for Topcoat, a modular, batteries-included Rust web framework for server-rendered apps";

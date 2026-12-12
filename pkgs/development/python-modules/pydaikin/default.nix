@@ -15,14 +15,14 @@
 
 buildPythonPackage (finalAttrs: {
   pname = "pydaikin";
-  version = "2.19.1";
+  version = "2.24.1";
   pyproject = true;
 
   src = fetchFromGitHub {
     owner = "fredrike";
     repo = "pydaikin";
     tag = "v${finalAttrs.version}";
-    hash = "sha256-NgU+H5oliNJedQnrqiLIgOHsMKrnk1obAs1p5s/Skkg=";
+    hash = "sha256-gYoXeQ6oFuZOt6yeHGi/azwjKKAowCmm2GxdA/RXHec=";
   };
 
   __darwinAllowLocalNetworking = true;

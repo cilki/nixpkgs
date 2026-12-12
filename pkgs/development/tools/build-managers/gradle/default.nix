@@ -1,9 +1,9 @@
 {
   callPackage,
   stdenv,
+  fetchFromGitHub,
   gradle-native-platform ? null,
   jdk11,
-  jdk17,
   jdk21,
   jdk25,
   nix-update-script,
@@ -151,6 +151,8 @@ let
       writeText,
       autoPatchelfHook,
       buildPackages,
+      cacert,
+      zip,
 
       # The JDK/JRE used for running Gradle.
       java ? defaultJava,
@@ -176,6 +178,7 @@ let
       nativeBuildInputs = [
         makeWrapper
         unzip
+        zip
       ]
       ++ lib.optionals stdenv.hostPlatform.isLinux [
         autoPatchelfHook
@@ -208,6 +211,27 @@ let
           mkdir -vp $gradleLibexec
           cp -av lib/ $gradleLibexec
           [ -f $gradleLibexec/lib/gradle-launcher-*.jar ] || { echo "No Gradle launcher jar found!" >&2 && exit 1; }
+
+          # google-api-client (GCS repositories and build cache) trusts only its bundled google.p12.
+          # Replace it with a store made from cacert. Nothing reads google.jks.
+          for jar in $gradleLibexec/lib/plugins/google-api-client-*.jar; do
+            unzip -l "$jar" com/google/api/client/googleapis/google.p12 >/dev/null
+            work="$(mktemp -d)"
+            pushd "$work"
+            export JAVA_TOOL_OPTIONS="-Dkeystore.pkcs12.certProtectionAlgorithm=NONE -Dkeystore.pkcs12.macAlgorithm=NONE"
+            ${buildPackages.jre-generate-cacerts} ${buildPackages.jdk}/bin/keytool ${cacert}/etc/ssl/certs/ca-bundle.crt
+            mkdir -p com/google/api/client/googleapis
+            ${buildPackages.jdk}/bin/keytool -importkeystore -noprompt \
+              -srckeystore cacerts -srcstorepass changeit \
+              -destkeystore com/google/api/client/googleapis/google.p12 \
+              -deststoretype PKCS12 -deststorepass notasecret
+            unset JAVA_TOOL_OPTIONS
+            touch -d @315619200 com/google/api/client/googleapis/google.p12
+            zip -q -d "$jar" com/google/api/client/googleapis/google.jks
+            zip -q -X "$jar" com/google/api/client/googleapis/google.p12
+            popd
+            rm -r "$work"
+          done
 
           # Set up toolchain paths in the gradle.properties.
           echo ${lib.escapeShellArg toolchainPaths} > $gradleLibexec/gradle.properties
@@ -369,6 +393,21 @@ let
 
   # Calls the generated Gradle package with default arguments.
   mkGradle = args: callPackage (mkGradle' args) { };
+
+  # gradle 9 ships native-platform 0.22-milestone-29
+  # TODO: make this unconditional for all platforms
+  gradle-native-platform-m29 = gradle-native-platform.overrideAttrs (
+    finalAttrs: _: {
+      version = "0.22-milestone-29";
+      src = fetchFromGitHub {
+        owner = "gradle";
+        repo = "native-platform";
+        tag = finalAttrs.version;
+        hash = "sha256-HNVA6QDiPPKh0BQpCBjwiv4LNYxDySlqXcZjYC+FdFo=";
+      };
+      nativeVersionHash = "660c5614fbf4a5f2a75b1949f50a0caf5cd603558e7d8a26e50b933a0cfb79d1";
+    }
+  );
 in
 rec {
   # Keep these exposed (but not at toplevel) so users can call
@@ -381,14 +420,16 @@ rec {
   # https://docs.gradle.org/current/userguide/compatibility.html
 
   gradle_9 = mkGradle {
-    version = "9.7.1";
-    hash = "sha256-rNU/HtrwLxqP+Zh5+KNLMCZhoFfZsGOunjW1UvgE0go=";
+    version = "9.9.2";
+    hash = "sha256-lx/NcVDKS6BIUsCyyg0tCrlGjhSwNHPqsZUogJkUx2s=";
     defaultJava = jdk25;
     updateScriptMajorVersion = "9";
+    extraNativePlatformJars =
+      if stdenv.hostPlatform.isRiscV64 then gradle-native-platform-m29 else null;
   };
   gradle_8 = mkGradle {
-    version = "8.14.4";
-    hash = "sha256-8XcSmKcPbbWina9iN4xOGKF/wzybprFDYuDN9AYQOA0=";
+    version = "8.14.8";
+    hash = "sha256-lNqJaS/Dym0tDOa7SFSHYuoPGJe6REKG9cfzdZx69lE=";
     defaultJava = jdk21;
     updateScriptMajorVersion = "8";
     extraNativePlatformJars = if stdenv.hostPlatform.isRiscV64 then gradle-native-platform else null;

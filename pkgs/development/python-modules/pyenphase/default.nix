@@ -22,14 +22,14 @@
 
 buildPythonPackage (finalAttrs: {
   pname = "pyenphase";
-  version = "4.0.3";
+  version = "6.1.0";
   pyproject = true;
 
   src = fetchFromGitHub {
     owner = "pyenphase";
     repo = "pyenphase";
     tag = "v${finalAttrs.version}";
-    hash = "sha256-1p/QaPK9sDymbG7gzJ+81TtzIT2jINLfMs3/1i12jVA=";
+    hash = "sha256-q4jlwYbiLPDnyZRYMwgf3i64zYTWVi6Nv/n4W6fWzMA=";
   };
 
   pythonRelaxDeps = [ "tenacity" ];

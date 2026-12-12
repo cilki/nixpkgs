@@ -5,13 +5,13 @@
 }:
 mkLibretroCore {
   core = "mednafen-pce";
-  version = "0-unstable-2026-09-04";
+  version = "0-unstable-2026-11-17";
 
   src = fetchFromGitHub {
     owner = "libretro";
     repo = "beetle-pce-libretro";
-    rev = "6d6a35eb802e8ff3479f383fff08975842c7376d";
-    hash = "sha256-X1UB/6Qa+57fr0vXOSuepWIwccSYwaoqjchrQmQ3Y1Q=";
+    rev = "0c9db4d5d65d661100354442ff426585eaff4987";
+    hash = "sha256-VL+5+TSz5SsqqN7ZLKi7m+KZ6k4kFNidgi1d/yONnfQ=";
   };
 
   makefile = "Makefile";

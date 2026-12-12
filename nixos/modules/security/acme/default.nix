@@ -252,8 +252,10 @@ let
               "--dns"
               data.dnsProvider
             ]
-            ++ lib.optionals (!data.dnsPropagationCheck) [
+            ++ lib.optionals (!data.dnsAuthoritativePropagationCheck) [
               "--dns.propagation.disable-ans"
+            ]
+            ++ lib.optionals (!data.dnsRecursivePropagationCheck) [
               "--dns.propagation.disable-rns"
             ]
             ++ lib.optionals (data.dnsResolver != null) [
@@ -478,9 +480,9 @@ let
           // {
             Group = data.group;
 
-            # Let's Encrypt Failed Validation Limit allows 5 retries per hour, per account, hostname and hour.
-            # This avoids eating them all up if something is misconfigured upon the first try.
-            RestartSec = 15 * 60;
+            RestartSec = data.renewIntervalFailed;
+
+            Restart = "on-failure";
 
             # Keep in mind that these directories will be deleted if the user runs
             # systemctl clean --what=state
@@ -673,6 +675,25 @@ let
       };
     in
     {
+      imports = [
+        ../../misc/assertions.nix
+        (lib.mkRemovedOptionModule [ "dnsPropagationCheck" ] ''
+          This option has been split into `dnsAuthoritativePropagationCheck`
+          and `dnsRecursivePropagationCheck`
+
+          The authoritative check queries the zone's authoritative nameservers
+          directly to verify that they serve the updated DNS records. The
+          recursive check queries your locally configured DNS resolvers, which
+          may still return cached records until their TTL expires.
+
+          If you previously disabled `dnsPropagationCheck`, review
+          which propagation checks you intended to skip and disable the
+          corresponding new options. To preserve the previous behavior, you
+          may need to disable both `dnsAuthoritativePropagationCheck` and
+          `dnsRecursivePropagationCheck`.
+        '')
+      ];
+
       options = {
         validMinDays = lib.mkOption {
           type = lib.types.nullOr lib.types.int;
@@ -694,6 +715,18 @@ let
             {manpage}`systemd.time(7)`.
 
             If you reduce this from daily you might also want to adapt {option}`security.acme.defaults.renewJitter`.
+          '';
+        };
+
+        renewIntervalFailed = lib.mkOption {
+          type = lib.types.str;
+          inherit (defaultAndText "renewIntervalFailed" "${toString (60 * 15)}") default defaultText;
+          description = ''
+            Systemd time-span value when to retry a renewal in case the service has failed.
+            See {manpage}`systemd.time(7)`
+
+            Let's Encrypt Failed Validation Limit allows 5 retries per hour, per account, hostname and hour.
+            The default avoids eating them all up if something is misconfigured upon the first try.
           '';
         };
 
@@ -848,12 +881,28 @@ let
           '';
         };
 
-        dnsPropagationCheck = lib.mkOption {
+        dnsAuthoritativePropagationCheck = lib.mkOption {
           type = lib.types.bool;
-          inherit (defaultAndText "dnsPropagationCheck" true) default defaultText;
+          inherit (defaultAndText "dnsAuthoritativePropagationCheck" true) default defaultText;
           description = ''
-            Toggles lego DNS propagation check, which is used alongside DNS-01
-            challenge to ensure the DNS entries required are available.
+            Toggles lego's authoritative DNS propagation check, which is used
+            alongside DNS-01 challenge to ensure the DNS entries required are
+            available.
+          '';
+        };
+
+        dnsRecursivePropagationCheck = lib.mkOption {
+          type = lib.types.bool;
+          inherit (defaultAndText "dnsRecursivePropagationCheck" false) default defaultText;
+          description = ''
+            Toggles lego's recursive DNS propagation check, which is used
+            alongside DNS-01 challenge to ensure the DNS entries required are
+            available.
+
+            :::{.warning}
+            Recursive DNS queries can result in negative caching, which can
+            break the propagation check.
+            :::
           '';
         };
 
@@ -1129,7 +1178,12 @@ in
         let
           certs = lib.attrValues cfg.certs;
         in
-        [
+        cfg.defaults.assertions
+        ++ (lib.foldlAttrs (
+          assertions: _: cert:
+          assertions ++ cert.assertions
+        ) [ ] cfg.certs)
+        ++ [
           {
             assertion = cfg.acceptTerms;
             message = ''

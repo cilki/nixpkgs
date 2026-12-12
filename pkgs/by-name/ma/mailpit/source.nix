@@ -1,6 +1,6 @@
 {
-  version = "1.31.1";
-  hash = "sha256-n+qpiy9Rxjs1iHgadKNtoWvn6Wjetr7puEWv8xlIIso=";
-  npmDepsHash = "sha256-vtqg6TiOfeZgLJg/WicVkkIz/KU5GxltP+OiM4SZk88=";
-  vendorHash = "sha256-310UdWRvb3bIlsFVGQ//uELuz4kG6JXxFTDkPUaDP70=";
+  version = "1.34.0";
+  hash = "sha256-joYrqD3/c4DvGx5MKazDe2P6JQslLcW8XDjLIMgkyfo=";
+  npmDepsHash = "sha256-cuVradUkFHwMTNKEM26l+2aAnxMDHc5vPO6fQ1slhjQ=";
+  vendorHash = "sha256-elGJGTzDy7aHrkRKvALjcJziCGQh+bDAUCIAB9PPfTM=";
 }

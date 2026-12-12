@@ -18,15 +18,20 @@
 
 buildPythonPackage (finalAttrs: {
   pname = "soco";
-  version = "0.31.2";
+  version = "0.32.2";
   pyproject = true;
 
   src = fetchFromGitHub {
     owner = "SoCo";
     repo = "SoCo";
     tag = "v${finalAttrs.version}";
-    hash = "sha256-TCnKzAOrpQxh8JaBkoPs2e81xUS/iQ8D/Qtt3WU9J1k=";
+    hash = "sha256-m7THP4vlQm2x2N+BxyZ0GOFCEzW/SZu4WZrfgNhnHyk=";
   };
+
+  postPatch = ''
+    substituteInPlace pyproject.toml \
+      --replace-fail "setuptools >= 84.1.0" "setuptools"
+  '';
 
   build-system = [ setuptools ];
 
@@ -53,7 +58,7 @@ buildPythonPackage (finalAttrs: {
 
   meta = {
     description = "CLI and library to control Sonos speakers";
-    homepage = "http://python-soco.com/";
+    homepage = "https://github.com/SoCo/SoCo";
     changelog = "https://github.com/SoCo/SoCo/releases/tag/${finalAttrs.src.tag}";
     license = lib.licenses.mit;
     maintainers = with lib.maintainers; [ lovesegfault ];

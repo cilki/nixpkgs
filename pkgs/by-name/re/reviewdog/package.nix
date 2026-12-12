@@ -6,16 +6,16 @@
 
 buildGoModule (finalAttrs: {
   pname = "reviewdog";
-  version = "0.21.1";
+  version = "0.21.3";
 
   src = fetchFromGitHub {
     owner = "reviewdog";
     repo = "reviewdog";
     rev = "v${finalAttrs.version}";
-    hash = "sha256-NEnYaHUC7a4ylKvyZ6iAXjLKeEICki/0ro9rhhLoXZs=";
+    hash = "sha256-7ZlS8kDJyis0sUWPTanTyIJaz4hNhJ3bnawRKQQJejg=";
   };
 
-  vendorHash = "sha256-k5dLFgYOgwlMUnk1Xb7lyewT9lXdAoCj1HNxshSVE9M=";
+  vendorHash = "sha256-tDfM0A0CTuquBJLv703LRZ5NhgBcwbgXA5tHhXDsgYI=";
 
   doCheck = false;
 

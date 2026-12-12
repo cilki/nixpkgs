@@ -7,24 +7,20 @@
 }:
 python3Packages.buildPythonApplication {
   pname = "tabbyapi";
-  version = "0-unstable-2026-09-07";
+  version = "0-unstable-2026-11-01";
   pyproject = true;
 
   src = fetchFromGitHub {
     owner = "theroyallab";
     repo = "tabbyAPI";
-    rev = "92198cca1aa48f83121027f5b9058c24d7c2d894";
-    hash = "sha256-IQDsfTnIcaVmxk58Q8StEPS4O7LQwPVie6b04BWoeeQ=";
+    rev = "01f939c0ee10f10b5f5350047462effad01a4274";
+    hash = "sha256-Sgn7/WeLuby899gHpGNxnaTxsbYdq2yxpt3fNeLhpn8=";
   };
 
   build-system = with python3Packages; [
     packaging
     setuptools
     wheel
-  ];
-
-  nativeBuildInputs = with python3Packages; [
-    pythonRelaxDepsHook
   ];
 
   pythonRelaxDeps = [
@@ -53,7 +49,6 @@ python3Packages.buildPythonApplication {
       httptools
       pillow
       requests
-      numpy
       setuptools
 
       exllamav3
@@ -67,17 +62,6 @@ python3Packages.buildPythonApplication {
   '';
 
   optional-dependencies = with python3Packages; {
-    amd = [
-      pytorch-triton-rocm
-      torch
-    ];
-    cu118 = [
-      torch
-    ];
-    cu121 = [
-      flash-attn
-      torch
-    ];
     dev = [
       ruff
     ];
@@ -103,8 +87,8 @@ python3Packages.buildPythonApplication {
   '';
 
   passthru = {
-    cudaSupport = python3Packages.torch.cudaSupport;
-    updateScript = nix-update-script { };
+    inherit (python3Packages.torch) cudaSupport rocmSupport;
+    updateScript = nix-update-script { extraArgs = [ "--version=branch" ]; };
   };
 
   meta = {

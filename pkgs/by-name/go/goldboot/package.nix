@@ -2,6 +2,7 @@
   fetchFromGitHub,
   rustPlatform,
   lib,
+  libgit2,
   versionCheckHook,
   pkg-config,
   makeBinaryWrapper,
@@ -41,6 +42,7 @@ rustPlatform.buildRustPackage (finalAttrs: {
     makeBinaryWrapper
   ];
   buildInputs = [
+    libgit2
     zstd
     openssl
     # libudev-sys, via block-utils

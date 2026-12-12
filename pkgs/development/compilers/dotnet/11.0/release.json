@@ -1,11 +1,11 @@
 {
-  "release": "11.0.0-preview.7",
+  "release": "11.0.0",
   "channel": "11.0",
-  "tag": "v11.0.100-preview.7.26381.103",
-  "sdkVersion": "11.0.100-preview.7.26381.103",
-  "runtimeVersion": "11.0.0-preview.7.26381.103",
-  "aspNetCoreVersion": "11.0.0-preview.7.26381.103",
+  "tag": "v11.0.100",
+  "sdkVersion": "11.0.100",
+  "runtimeVersion": "11.0.0",
+  "aspNetCoreVersion": "11.0.0",
   "sourceRepository": "https://github.com/dotnet/dotnet",
-  "sourceVersion": "e2c1e00b3d0f96afb892fb261d5921565b400246",
-  "officialBuildId": "20260731.3"
+  "sourceVersion": "297acf930fb0f5c07fd4e51d78e521b4ad2e5d1f",
+  "officialBuildId": "20261029.18"
 }
