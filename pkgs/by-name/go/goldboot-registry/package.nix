@@ -1,0 +1,62 @@
+{
+  goldboot,
+  rustPlatform,
+  lib,
+  versionCheckHook,
+  pkg-config,
+  openssl,
+  zstd,
+  qemu,
+  cacert,
+}:
+
+rustPlatform.buildRustPackage (finalAttrs: {
+  pname = "goldboot-registry";
+  version = "0.0.5-unstable-2026-12-05";
+
+  # Same Cargo workspace as the goldboot client (the registry depends on the
+  # goldboot crate), so it shares the client's pin. Update goldboot to update
+  # both.
+  inherit (goldboot) src cargoDeps;
+
+  buildAndTestSubdir = "goldboot-registry";
+
+  nativeBuildInputs = [ pkg-config ];
+  buildInputs = [
+    # libssh2-sys, via ssh2
+    openssl
+    zstd
+  ];
+
+  doCheck = true;
+  nativeCheckInputs = [
+    # Tests create qcow2 disks and find UEFI firmware through QEMU's descriptors
+    qemu
+    # reqwest refuses to build a client without CA certificates, even offline
+    cacert
+  ];
+
+  doInstallCheck = true;
+  nativeInstallCheckInputs = [ versionCheckHook ];
+  versionCheckProgram = "${placeholder "out"}/bin/goldboot-registry";
+  versionCheckProgramArg = "--version";
+  # The binary reports the version in Cargo.toml, which is still the last
+  # release; drop this once the pin moves back to a tag.
+  preVersionCheck = "export version=0.0.5";
+
+  meta = {
+    mainProgram = "goldboot-registry";
+    description = "Daemon that builds, stores, and serves goldboot images";
+    longDescription = ''
+      Builds goldboot images in QEMU virtual machines, stores them, and serves
+      them over plain HTTP, optionally netbooting machines into them over
+      TFTP. The server performs no TLS termination or authentication itself;
+      it is designed to run behind a reverse proxy (see the NixOS option
+      services.goldboot-registry.nginx).
+    '';
+    homepage = "https://github.com/cilki/goldboot";
+    license = lib.licenses.unlicense;
+    platforms = lib.platforms.linux;
+    maintainers = with lib.maintainers; [ cilki ];
+  };
+})
