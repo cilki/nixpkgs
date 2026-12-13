@@ -3,6 +3,7 @@
   rustPlatform,
   lib,
   libgit2,
+  aws-lc,
   versionCheckHook,
   pkg-config,
   makeBinaryWrapper,
@@ -24,16 +25,16 @@
 
 rustPlatform.buildRustPackage (finalAttrs: {
   pname = "goldboot";
-  version = "0.0.10-unstable-2026-12-09";
+  version = "0.0.10-unstable-2026-12-12";
 
   src = fetchFromGitHub {
     owner = "cilki";
     repo = "goldboot";
-    rev = "0a5e060de2184a307f839526e18d994e8b698512";
-    hash = "sha256-kHKsvfCd8793PQHUGRFQarYZ1UrsyOnGZutqERJriB0=";
+    rev = "e811e2b5d1d787ccec0c3d1c03e035ff94867ca2";
+    hash = "sha256-55wbEgw4/uqWWP+FR+shVYwZbTnvnunEKdLKQI6KgGU=";
   };
 
-  cargoHash = "sha256-JT9+x2Y8ztrjbJnooMaOXu64U8nqdMkiU51PVVrHNIM=";
+  cargoHash = "sha256-JFzIidIh8zmpSY4rGzwoJfnlGxKbZqOR446yMcHIjB4=";
 
   buildAndTestSubdir = "goldboot";
 
@@ -43,6 +44,8 @@ rustPlatform.buildRustPackage (finalAttrs: {
   ];
   buildInputs = [
     libgit2
+    # aws-lc-sys, via rustls
+    aws-lc
     zstd
     openssl
     # libudev-sys, via block-utils

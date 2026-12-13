@@ -5,6 +5,7 @@
   versionCheckHook,
   pkg-config,
   openssl,
+  aws-lc,
   zstd,
   qemu,
   cacert,
@@ -12,7 +13,7 @@
 
 rustPlatform.buildRustPackage (finalAttrs: {
   pname = "goldboot-registry";
-  version = "0.0.5-unstable-2026-12-05";
+  version = "0.0.5-unstable-2026-12-12";
 
   # Same Cargo workspace as the goldboot client (the registry depends on the
   # goldboot crate), so it shares the client's pin. Update goldboot to update
@@ -25,6 +26,8 @@ rustPlatform.buildRustPackage (finalAttrs: {
   buildInputs = [
     # libssh2-sys, via ssh2
     openssl
+    # aws-lc-sys, via rustls
+    aws-lc
     zstd
   ];
 
