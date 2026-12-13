@@ -8,11 +8,11 @@ rustPlatform.buildRustPackage (finalAttrs: {
   src = fetchFromGitHub {
     owner = "fossable";
     repo = "cibox";
-    rev = "fdf446a272cbd2c2eddd0d8dd1326b9b12739244";
-    hash = "sha256-xif2VBPG7SLrhE4vqtXofJKmxzxYziMSxsHP/G4JGWI=";
+    rev = "3474eddebad1fd2115601270e8e161b792819fba";
+    hash = "sha256-oNnJ5pIhcrymKtl0sNpDRG+Np/X9uezhkynCwZGgUmw=";
   };
 
-  cargoHash = "sha256-Bh1Pe1cwUPVCelpMDx9GeYL0N55a24iDq3PFY8Ceqds=";
+  cargoHash = "sha256-YwNjYao5w8+xZNJ5/I64OXhEH8JZ9MN/fgJI9S9gW78=";
 
   nativeBuildInputs = [ pkg-config ];
 
