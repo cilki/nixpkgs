@@ -24,6 +24,7 @@
   glab,
   opencode,
   codegraph,
+  attest,
   cargo,
   rustc,
   clippy,
@@ -80,6 +81,7 @@ rustPlatform.buildRustPackage {
     glab
     opencode
     codegraph
+    attest
     cargo
     rustc
     clippy
