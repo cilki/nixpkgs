@@ -23,14 +23,21 @@ let
     # readable only by root.
     "--realm"
     "%d/sandpolis.realm.pem"
-  ] ++ lib.optionals (cfg.dataDir != null) [ "--data" cfg.dataDir ]
-    ++ lib.optionals (cfg.poll != null) [
-      "--poll"
-      cfg.poll
-      "--poll-timeout"
-      (toString cfg.pollTimeout)
-    ] ++ logFlag ++ cfg.extraArgs;
+  ] ++ lib.optionals (cfg.dataDir != null) [ "--data" cfg.dataDir ] ++ logFlag
+    ++ cfg.extraArgs;
+
+  pollRemoved = ''
+    Sandpolis removed polling mode along with the agent's `--poll` and
+    `--poll-timeout` flags: an agent now always stays connected to its server.
+  '';
 in {
+  imports = [
+    (lib.mkRemovedOptionModule [ "services" "sandpolis-agent" "poll" ]
+      pollRemoved)
+    (lib.mkRemovedOptionModule [ "services" "sandpolis-agent" "pollTimeout" ]
+      pollRemoved)
+  ];
+
   options.services.sandpolis-agent = {
     enable = lib.mkEnableOption "Sandpolis agent";
 
@@ -81,31 +88,6 @@ in {
 
         Set to `null` to keep the database entirely in-memory, losing everything
         when the service stops.
-      '';
-    };
-
-    poll = lib.mkOption {
-      type = lib.types.nullOr lib.types.str;
-      default = null;
-      example = "0 */5 * * * *";
-      description = ''
-        Cron expression putting the agent in polling mode, where it stays
-        disconnected between check-ins instead of holding a connection open.
-
-        The default of `null` keeps the agent continuously connected, which is
-        what makes it reachable at any moment.
-      '';
-    };
-
-    pollTimeout = lib.mkOption {
-      type = lib.types.ints.positive;
-      default = 30;
-      description = ''
-        How long each check-in window stays open, in seconds. The server pulls
-        the agent's accumulated data and delivers any pending work during this
-        window.
-
-        Only meaningful when {option}`services.sandpolis-agent.poll` is set.
       '';
     };
 

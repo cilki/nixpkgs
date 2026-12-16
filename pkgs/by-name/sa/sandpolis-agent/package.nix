@@ -1,7 +1,7 @@
 { lib, stdenv, rustPlatform, sandpolis-server, pkg-config, mold, udev, cmake
 , alsa-lib, vulkan-loader, libyuv, libvpx, libaom, libclang, libgcc, libx11
 , libxcursor, libxi, libxrandr, libxkbcommon, libGL, wayland, fuse3, systemd
-, openssl,
+, openssl, aws-lc, zstd,
 # Required by rustdesk's scrap (X11 screen capture) and enigo (input)
 libxcb, libxtst, xdotool,
 # Required by scrap's `wayland` feature (GStreamer-based capture)
@@ -15,10 +15,11 @@ busybox, linuxPackages_latest, makeInitrd, systemdUkify, }:
 
 # Every instance is built from the same `sandpolis` crate, so the source and
 # vendored dependencies are shared with sandpolis-server; only the enabled
-# Cargo feature differs.
+# Cargo feature differs. `postUnpack` puts the gesso checkout the workspace
+# manifest points at next to the source.
 rustPlatform.buildRustPackage (finalAttrs: {
   pname = "sandpolis-agent";
-  inherit (sandpolis-server) version src cargoDeps;
+  inherit (sandpolis-server) version src cargoDeps postUnpack;
 
   buildAndTestSubdir = "sandpolis";
   buildFeatures = [ "agent" ];
@@ -45,6 +46,10 @@ rustPlatform.buildRustPackage (finalAttrs: {
     fuse3
     systemd
     openssl
+    # aws-lc-sys, via rustls
+    aws-lc
+    # zstd-sys
+    zstd
     # Required by rustdesk's scrap (X11 screen capture) and enigo (input)
     libxcb
     libxtst
