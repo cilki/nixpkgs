@@ -1,4 +1,14 @@
-{ lib, rustPlatform, fetchFromGitHub, pkg-config, cmake, udev, openssl, mold, }:
+{
+  lib,
+  rustPlatform,
+  fetchFromGitHub,
+  pkg-config,
+  cmake,
+  udev,
+  openssl,
+  aws-lc,
+  mold,
+}:
 
 rustPlatform.buildRustPackage (finalAttrs: {
   pname = "sandpolis-server";
@@ -16,9 +26,18 @@ rustPlatform.buildRustPackage (finalAttrs: {
   buildAndTestSubdir = "sandpolis";
   buildFeatures = [ "server" ];
 
-  nativeBuildInputs = [ pkg-config cmake mold ];
+  nativeBuildInputs = [
+    pkg-config
+    cmake
+    mold
+  ];
 
-  buildInputs = [ udev openssl ];
+  buildInputs = [
+    udev
+    openssl
+    # aws-lc-sys, via rustls
+    aws-lc
+  ];
 
   # The test suite needs a populated database and network access.
   doCheck = false;
