@@ -8,16 +8,16 @@
 
 rustPlatform.buildRustPackage (finalAttrs: {
   pname = "disktest";
-  version = "2.1.0";
+  version = "2.2.0";
 
   src = fetchFromGitHub {
     owner = "mbuesch";
     repo = "disktest";
     tag = "disktest-${finalAttrs.version}";
-    hash = "sha256-PjY0m56OjXGHEVMIvEJhlhPebCcehQNcyrYhjgRqmQ8=";
+    hash = "sha256-+mqNNo/0pYECPEQ8B9ly1KGHbwLbdjdoWKmJZPpQvJM=";
   };
 
-  cargoHash = "sha256-TSzvmvAE3iurb4LGvoiibYim+qOOvOo8UJZjRHtFsnU=";
+  cargoHash = "sha256-SMC8Ch4OFCUBT+QySK2tYIRuS32ufke7zL/eN1Gsnlc=";
 
   buildAndTestSubdir = "disktest";
 
