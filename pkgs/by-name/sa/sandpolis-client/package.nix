@@ -1,7 +1,28 @@
-{ lib, rustPlatform, sandpolis-server, pkg-config, cmake, makeBinaryWrapper
-, udev, openssl, alsa-lib, fontconfig, freetype, libxkbcommon, vulkan-loader
-, wayland, fuse3, libx11, libxcursor, libxi, libxrandr, libGL, mold, aws-lc
-, zstd, }:
+{
+  lib,
+  rustPlatform,
+  sandpolis-server,
+  pkg-config,
+  cmake,
+  makeBinaryWrapper,
+  udev,
+  openssl,
+  aws-lc,
+  zstd,
+  alsa-lib,
+  fontconfig,
+  freetype,
+  libxkbcommon,
+  vulkan-loader,
+  wayland,
+  fuse3,
+  libx11,
+  libxcursor,
+  libxi,
+  libxrandr,
+  libGL,
+  mold,
+}:
 
 let
   # Libraries Bevy (winit / wgpu) loads at runtime via dlopen. They can't be
@@ -22,29 +43,40 @@ let
   # vendored dependencies are shared with sandpolis-server; the client enables the
   # Bevy-based GUI. `postUnpack` puts the gesso checkout the workspace manifest
   # points at next to the source.
-in rustPlatform.buildRustPackage {
+in
+rustPlatform.buildRustPackage {
   pname = "sandpolis-client";
-  inherit (sandpolis-server) version src cargoDeps postUnpack;
+  inherit (sandpolis-server)
+    version
+    src
+    cargoDeps
+    postUnpack
+    ;
 
   buildAndTestSubdir = "sandpolis";
   buildFeatures = [ "client" ];
 
-  nativeBuildInputs =
-    [ pkg-config cmake rustPlatform.bindgenHook makeBinaryWrapper mold ];
+  nativeBuildInputs = [
+    pkg-config
+    cmake
+    rustPlatform.bindgenHook
+    makeBinaryWrapper
+    mold
+  ];
 
   buildInputs = [
     udev
     openssl
+    # aws-lc-sys, via rustls
+    aws-lc
+    zstd
     alsa-lib
     fontconfig
     freetype
     fuse3
     libxkbcommon
-    # aws-lc-sys, via rustls
-    aws-lc
-    # zstd-sys
-    zstd
-  ] ++ runtimeLibs;
+  ]
+  ++ runtimeLibs;
 
   doCheck = false;
 

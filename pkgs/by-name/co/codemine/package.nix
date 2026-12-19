@@ -24,6 +24,7 @@
   glab,
   opencode,
   codegraph,
+  attest,
   cargo,
   rustc,
   clippy,
@@ -42,8 +43,8 @@ rustPlatform.buildRustPackage {
   src = fetchFromGitHub {
     owner = "cilki";
     repo = "codemine";
-    rev = "052e8b0a2f48b22d33e973a9470591394a399819";
-    hash = "sha256-J1t9mPEeg2j8nQ463oSSC1+PRtbDlrJhIcUTT/zyfAg=";
+    rev = "cb03123f7f4ceb475c901c374bd55a4a3d891f67";
+    hash = "sha256-FrjFWIXsBbP2TKsHlGIZat2WSLXZOazar1RmUitxzbc=";
   };
 
   cargoHash = "sha256-rcsUP8DreYduUaNk5K1120shVXpTQ+/8T7/ukkNYmAU=";
@@ -80,6 +81,7 @@ rustPlatform.buildRustPackage {
     glab
     opencode
     codegraph
+    attest
     cargo
     rustc
     clippy

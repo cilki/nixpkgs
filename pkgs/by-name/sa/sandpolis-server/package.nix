@@ -1,5 +1,15 @@
-{ lib, rustPlatform, fetchFromGitHub, pkg-config, cmake, udev, openssl, mold
-, aws-lc, zstd, }:
+{
+  lib,
+  rustPlatform,
+  fetchFromGitHub,
+  pkg-config,
+  cmake,
+  udev,
+  openssl,
+  aws-lc,
+  zstd,
+  mold,
+}:
 
 rustPlatform.buildRustPackage (finalAttrs: {
   pname = "sandpolis-server";
@@ -36,14 +46,17 @@ rustPlatform.buildRustPackage (finalAttrs: {
   buildAndTestSubdir = "sandpolis";
   buildFeatures = [ "server" ];
 
-  nativeBuildInputs = [ pkg-config cmake mold ];
+  nativeBuildInputs = [
+    pkg-config
+    cmake
+    mold
+  ];
 
   buildInputs = [
     udev
     openssl
     # aws-lc-sys, via rustls
     aws-lc
-    # zstd-sys
     zstd
   ];
 
