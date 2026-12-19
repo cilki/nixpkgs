@@ -25,6 +25,7 @@
   systemd,
   openssl,
   aws-lc,
+  zstd,
   # Required by rustdesk's scrap (X11 screen capture) and enigo (input)
   libxcb,
   libxtst,
@@ -83,6 +84,7 @@ rustPlatform.buildRustPackage (finalAttrs: {
     openssl
     # aws-lc-sys, via rustls
     aws-lc
+    zstd
     # Required by rustdesk's scrap (X11 screen capture) and enigo (input)
     libxcb
     libxtst

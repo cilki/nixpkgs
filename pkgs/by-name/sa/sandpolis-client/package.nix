@@ -8,6 +8,7 @@
   udev,
   openssl,
   aws-lc,
+  zstd,
   alsa-lib,
   fontconfig,
   freetype,
@@ -62,6 +63,7 @@ rustPlatform.buildRustPackage {
     openssl
     # aws-lc-sys, via rustls
     aws-lc
+    zstd
     alsa-lib
     fontconfig
     freetype

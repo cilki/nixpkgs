@@ -7,6 +7,7 @@
   udev,
   openssl,
   aws-lc,
+  zstd,
   mold,
 }:
 
@@ -37,6 +38,7 @@ rustPlatform.buildRustPackage (finalAttrs: {
     openssl
     # aws-lc-sys, via rustls
     aws-lc
+    zstd
   ];
 
   # The test suite needs a populated database and network access.
