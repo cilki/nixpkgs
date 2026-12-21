@@ -8,8 +8,8 @@ rustPlatform.buildRustPackage (finalAttrs: {
   src = fetchFromGitHub {
     owner = "fossable";
     repo = "cibox";
-    rev = "228959fcad02ebb46b516c179702d65bf4c861f4";
-    hash = "sha256-ujZT9ISfpccqgUQJ6PhhL1uU+BOfXoxp1b+jNhR7Ww4=";
+    rev = "4c8d00690ff020e4133e6adf2a67841851a38c6a";
+    hash = "sha256-9kBFG1Yj/57rypOlN2x0EvTceH8cXpwJUPFl8YsdLO8=";
   };
 
   cargoHash = "sha256-TB8JLSHvQ0TR3TXxSyJbvgKHpxf3Mj1tWfkJI/u/kcE=";
