@@ -41,11 +41,17 @@ let
   ];
   # Every instance is built from the same `sandpolis` crate, so the source and
   # vendored dependencies are shared with sandpolis-server; the client enables the
-  # Bevy-based GUI.
+  # Bevy-based GUI. `postUnpack` puts the gesso checkout the workspace manifest
+  # points at next to the source.
 in
 rustPlatform.buildRustPackage {
   pname = "sandpolis-client";
-  inherit (sandpolis-server) version src cargoDeps;
+  inherit (sandpolis-server)
+    version
+    src
+    cargoDeps
+    postUnpack
+    ;
 
   buildAndTestSubdir = "sandpolis";
   buildFeatures = [ "client" ];

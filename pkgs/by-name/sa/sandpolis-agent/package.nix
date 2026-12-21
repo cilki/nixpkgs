@@ -48,10 +48,16 @@
 
 # Every instance is built from the same `sandpolis` crate, so the source and
 # vendored dependencies are shared with sandpolis-server; only the enabled
-# Cargo feature differs.
+# Cargo feature differs. `postUnpack` puts the gesso checkout the workspace
+# manifest points at next to the source.
 rustPlatform.buildRustPackage (finalAttrs: {
   pname = "sandpolis-agent";
-  inherit (sandpolis-server) version src cargoDeps;
+  inherit (sandpolis-server)
+    version
+    src
+    cargoDeps
+    postUnpack
+    ;
 
   buildAndTestSubdir = "sandpolis";
   buildFeatures = [ "agent" ];

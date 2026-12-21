@@ -18,11 +18,30 @@ rustPlatform.buildRustPackage (finalAttrs: {
   src = fetchFromGitHub {
     owner = "cilki";
     repo = "sandpolis";
-    rev = "d2cbb47197ab35168fc36ef72d98509934912405";
-    hash = "sha256-FcqdPsBIztVxHtV401L1omVBAynrHyenSfZMLYdRF0E=";
+    rev = "19ae678ad2c6929f9c18a396146d88fdf830d434";
+    hash = "sha256-t0bVAX4Z34ctkfQETx6W9IYWWHrDJdLOl57NA0uBSFY=";
   };
 
-  cargoHash = "sha256-plET4P05vPGScWz7ZkwtNh/AvZjNvUSC8JImvZ3iDow=";
+  # The workspace takes gesso from a sibling checkout (`path = "../gesso"`), and
+  # cargo has to read that manifest to load the workspace at all, whichever
+  # instance is being built. Nothing in sandpolis records which gesso commit it
+  # goes with except Cargo.lock, which lists the dependencies gesso had at the
+  # time. Pin the newest gesso commit that still matches that list: the next
+  # one moves gesso to resvg 0.51, which the lock file (resvg 0.50) rejects
+  # under `--frozen`.
+  gesso = fetchFromGitHub {
+    owner = "cilki";
+    repo = "gesso";
+    rev = "f48de816da4f5edd513eb048f6c0ca84801bebf1";
+    hash = "sha256-D0bWTqIqXvRL9ke4DXntx9IgkdR/REKDpoSZ8OU0BIE=";
+  };
+
+  # sandpolis-agent and sandpolis-client inherit this along with `src`.
+  postUnpack = ''
+    cp -r --no-preserve=mode ${finalAttrs.gesso} gesso
+  '';
+
+  cargoHash = "sha256-nu29+fS/c9P3z+GaYkzK0QGhvjpS5Of4T7FPikgIt+8=";
 
   buildAndTestSubdir = "sandpolis";
   buildFeatures = [ "server" ];
