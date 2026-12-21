@@ -26,23 +26,23 @@
 
 rustPlatform.buildRustPackage (finalAttrs: {
   pname = "futo-notes";
-  version = "2.0.7";
+  version = "2.0.8";
 
   src = fetchFromGitLab {
     domain = "gitlab.futo.org";
     owner = "futo-notes";
     repo = "futo-notes";
     tag = "v${finalAttrs.version}";
-    hash = "sha256-R6DvkGPNI1eSnFkujqErRy7LvdZimw+GVmUgLCckmhc=";
+    hash = "sha256-kgdmvAEFMRj3+p+/zlcoTx8C4Oj9OumLnLCCfLxgtmc=";
   };
 
-  cargoHash = "sha256-BcoZDqLIDLKxDXHorHk19OWgpj8cvT8TyI9BpRuBKow=";
+  cargoHash = "sha256-c5WAO468QaRhwRqRFCbY5OMkOdMk5FaNy3AHUm+P4K8=";
 
   pnpmDeps = fetchPnpmDeps {
     inherit (finalAttrs) pname version src;
     pnpm = pnpm_12;
     fetcherVersion = 5;
-    hash = "sha256-5JMjhR9bkp9lhEp1kD88pe6UaEKadZfD2eh1pgfuOXY=";
+    hash = "sha256-sav2v74eNu2aGtZZWBI59uD+huu+oov2WfF7HP6er6o=";
   };
 
   nativeBuildInputs = [
@@ -90,6 +90,20 @@ rustPlatform.buildRustPackage (finalAttrs: {
 
   # The hosted-sync tests build a rustls client from the system trust store
   nativeCheckInputs = [ cacert ];
+
+  # These hold the autosave timer through EditorHostState::hold_saves, which
+  # only exists with debug assertions; upstream never runs them in release
+  checkFlags = map (t: "--skip=editor_host::tests::${t}") [
+    "a_failed_timer_save_is_a_stamped_outcome"
+    "a_rename_the_watcher_saw_is_reported_and_the_next_save_writes_there"
+    "a_switch_opens_the_next_note_before_it_releases_the_previous"
+    "a_switch_to_the_attached_note_saves_and_reads_it_back_under_a_new_token"
+    "close_saves_accepted_edits_and_reopening_reads_them"
+    "outside_changes::a_same_line_outside_edit_parks_and_offers_nothing"
+    "outside_changes::a_save_after_an_outside_delete_reports_the_recreation"
+    "outside_changes::an_adopted_offer_is_saved_without_a_write"
+    "outside_changes::reload_after_a_refused_offer_reads_the_merge"
+  ];
 
   buildAndTestSubdir = "apps/tauri/src-tauri";
 
