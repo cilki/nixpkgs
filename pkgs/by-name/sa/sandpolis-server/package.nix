@@ -18,8 +18,8 @@ rustPlatform.buildRustPackage (finalAttrs: {
   src = fetchFromGitHub {
     owner = "cilki";
     repo = "sandpolis";
-    rev = "19ae678ad2c6929f9c18a396146d88fdf830d434";
-    hash = "sha256-t0bVAX4Z34ctkfQETx6W9IYWWHrDJdLOl57NA0uBSFY=";
+    rev = "0f933895e8c2a079c6e9570ed45d2e10ae8c5ae2";
+    hash = "sha256-5tSkxj9EuoCgcSBSyDsCsSsQuFf0bbKJ/zf9Ylb+izs=";
   };
 
   # The workspace takes gesso from a sibling checkout (`path = "../gesso"`), and
