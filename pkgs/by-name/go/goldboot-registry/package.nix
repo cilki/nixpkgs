@@ -13,7 +13,7 @@
 
 rustPlatform.buildRustPackage (finalAttrs: {
   pname = "goldboot-registry";
-  version = "0.0.5-unstable-2026-12-13";
+  version = "0.0.5-unstable-2026-12-18";
 
   # Same Cargo workspace as the goldboot client (the registry depends on the
   # goldboot crate), so it shares the client's pin. Update goldboot to update
@@ -37,6 +37,12 @@ rustPlatform.buildRustPackage (finalAttrs: {
     qemu
     # reqwest refuses to build a client without CA certificates, even offline
     cacert
+  ];
+  checkFlags = [
+    # examples/nixos/goldboot.ron still writes `name` as a bare string, which
+    # only parses once upstream moves to roniker 0.7 (not yet on crates.io).
+    # Drop this when the pin moves past that.
+    "--skip=builder::steps::tests::parse_example_config_steps"
   ];
 
   doInstallCheck = true;
