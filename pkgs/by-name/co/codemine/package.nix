@@ -43,8 +43,8 @@ rustPlatform.buildRustPackage {
   src = fetchFromGitHub {
     owner = "cilki";
     repo = "codemine";
-    rev = "2cad1eae5eed3aaac4327507b3330fdca842628d";
-    hash = "sha256-TLlleS7WQ5/+ooYygBm+4CGAihQ3kY2NVVCQbgq1KnQ=";
+    rev = "c6155f9dcdeb2b42e34e4b55660e59061ecc2966";
+    hash = "sha256-JGHCYSsxjHhRrN4Aanx3Z/M0sWIkVTblEVF4jTZuPcQ=";
   };
 
   cargoHash = "sha256-IOvqSwnPg1YSteyjZ0hLmMkBXk2YzBWBl9WGiUD3iDQ=";
