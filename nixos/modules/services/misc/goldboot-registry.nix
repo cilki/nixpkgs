@@ -33,8 +33,8 @@ in
       example = lib.literalExpression "[ pkgs.ansible ]";
       description = ''
         Extra packages available to the registry, such as `ansible` for
-        configurations that use Ansible steps. QEMU and `swtpm` are always
-        included.
+        configurations that use Ansible steps. QEMU, `swtpm`, and `e2fsprogs`
+        are always included.
       '';
     };
 
@@ -235,6 +235,8 @@ in
       path = [
         cfg.qemuPackage
         pkgs.swtpm
+        # Lays out images like the previous one
+        pkgs.e2fsprogs
       ]
       ++ cfg.extraPackages;
 

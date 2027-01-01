@@ -8,6 +8,7 @@
   aws-lc,
   zstd,
   qemu,
+  e2fsprogs,
   cacert,
 }:
 
@@ -35,6 +36,8 @@ rustPlatform.buildRustPackage (finalAttrs: {
   nativeCheckInputs = [
     # Tests create qcow2 disks and find UEFI firmware through QEMU's descriptors
     qemu
+    # Tests make and check ext4 filesystems
+    e2fsprogs
     # reqwest refuses to build a client without CA certificates, even offline
     cacert
   ];
