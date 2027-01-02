@@ -30,11 +30,11 @@ rustPlatform.buildRustPackage (finalAttrs: {
   src = fetchFromGitHub {
     owner = "cilki";
     repo = "goldboot";
-    rev = "d0ed45b0c44ac2ca5aeaff8ec1e2feed3b01716a";
-    hash = "sha256-3666YhQgghBYKdyBlgr3F+dd6C4UGSrFgEuXBfNj//I=";
+    rev = "765e474091f4b2890d3793ae76ed319a076f4646";
+    hash = "sha256-R9mJL0zax20gRGqD5SrqLBYWonfLq52kckeVxi4qaro=";
   };
 
-  cargoHash = "sha256-LrWa/n1i7HQlHrw9UoyTqBm61uzoAckn3EA4bdRKPIw=";
+  cargoHash = "sha256-lr8gvE4pHqemPYrkIpvAHblF6h3QQh2B3WC8lHFpKmA=";
 
   buildAndTestSubdir = "goldboot";
 
